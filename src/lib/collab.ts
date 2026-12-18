@@ -31,8 +31,9 @@ export interface Collab {
 }
 
 export function createCollab(): Collab {
-  const docA = new Y.Doc();
-  const docB = new Y.Doc();
+  // gc:false keeps deleted content so document snapshots can be restored
+  const docA = new Y.Doc({ gc: false });
+  const docB = new Y.Doc({ gc: false });
   const awA = new Awareness(docA);
   const awB = new Awareness(docB);
 

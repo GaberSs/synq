@@ -1,8 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
-import { Moon, Plug, Sun, Unplug, Users, Zap } from 'lucide-react';
+import { History, Moon, Plug, Save, Sun, Unplug, Users, Zap } from 'lucide-react';
 import { createCollab } from '@/lib/collab';
 import { USERS } from '@/lib/users';
+import { saveVersion } from '@/lib/versions';
+import { useVersions } from '@/hooks/useVersions';
+import { HistoryPanel } from '@/components/HistoryPanel';
+import { VersionPreview } from '@/components/VersionPreview';
 import {
   addReply,
   addThread,
@@ -38,7 +42,14 @@ export default function App() {
 
   const canonical = collab.a.doc; // comments are read from one synced doc
   const threads = useComments(canonical);
+  const versions = useVersions(canonical);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const editors = useRef<Partial<Record<'a' | 'b', Editor>>>({});
+
+  const restore = (html: string) => {
+    (editors.current.a ?? editors.current.b)?.commands.setContent(html);
+    setHistoryOpen(false);
+  };
 
   const removeMark = (id: string) => {
     (editors.current.a ?? editors.current.b)?.chain().unsetComment(id).run();
@@ -93,6 +104,26 @@ export default function App() {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => saveVersion(canonical, USERS.a)}
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Save className="size-3.5" />
+            Salvar versão
+          </button>
+          <button
+            type="button"
+            onClick={() => setHistoryOpen(true)}
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <History className="size-3.5" />
+            Histórico
+            {versions.length > 0 && (
+              <span className="rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold text-primary">{versions.length}</span>
+            )}
+          </button>
+          <span className="mx-0.5 h-5 w-px bg-border" />
+          <button
+            type="button"
             onClick={toggleConnection}
             className={
               'flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ' +
@@ -128,7 +159,18 @@ export default function App() {
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
+        {historyOpen && (
+          <HistoryPanel
+            liveDoc={canonical}
+            versions={versions}
+            onClose={() => setHistoryOpen(false)}
+            onRestore={restore}
+            renderPreview={(version, onEditorReady) => (
+              <VersionPreview liveDoc={canonical} version={version} onEditorReady={onEditorReady} />
+            )}
+          />
+        )}
         <main className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-2">
           {(['a', 'b'] as const).map((key, i) => (
             <section
