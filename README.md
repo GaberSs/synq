@@ -23,7 +23,8 @@ Two independent clients edit the same rich-text document side by side: type in o
 - **Conflict-free real-time sync (CRDT)** — built on [Yjs](https://github.com/yjs/yjs). Concurrent edits from multiple clients merge deterministically, with no "last write wins" data loss.
 - **Live cursors & presence** — every client broadcasts its cursor, selection and identity through Yjs *awareness*; you see who is in the document and exactly where they are typing, with colored carets and name flags.
 - **Offline-first merge** — disconnect a client, keep editing on both sides, reconnect: queued updates flush and Yjs reconciles the two histories automatically. This is the hard problem collaborative editors exist to solve, shown in one click.
-- **Version history (time travel)** — snapshot the document at any point using Yjs snapshots (docs run with GC off so deleted content is retained); browse past versions, preview any one read-only, and restore it — the revert syncs to every client through the CRDT.
+- **Version history (time travel)** — snapshot the document at any point using Yjs snapshots (docs run with GC off so deleted content is retained); browse past versions, preview any one read-only, **diff it against the current document** (word-level, added/removed highlighting), and restore it — the revert syncs to every client through the CRDT.
+- **Markdown export** — serialize the document to Markdown (headings, emphasis, lists, blockquotes, code) to copy or download.
 - **Threaded comments on selections** — highlight any span and attach a comment; the anchor is a mark in the shared document, so the highlight, the thread, replies and resolving all sync across clients in real time and move with the text as it is edited.
 - **Rich text** — headings, bold/italic/strike, inline code, lists and blockquotes via [TipTap](https://tiptap.dev/) (ProseMirror), with undo/redo backed by the shared CRDT.
 

@@ -1,12 +1,14 @@
 import { useMemo, useRef, useState } from 'react';
 import type { Editor } from '@tiptap/react';
-import { History, Moon, Plug, Save, Sun, Unplug, Users, Zap } from 'lucide-react';
+import { Download, History, Moon, Plug, Save, Sun, Unplug, Users, Zap } from 'lucide-react';
 import { createCollab } from '@/lib/collab';
 import { USERS } from '@/lib/users';
 import { saveVersion } from '@/lib/versions';
+import { toMarkdown } from '@/lib/markdown';
 import { useVersions } from '@/hooks/useVersions';
 import { HistoryPanel } from '@/components/HistoryPanel';
 import { VersionPreview } from '@/components/VersionPreview';
+import { ExportModal } from '@/components/ExportModal';
 import {
   addReply,
   addThread,
@@ -44,11 +46,17 @@ export default function App() {
   const threads = useComments(canonical);
   const versions = useVersions(canonical);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [exportMd, setExportMd] = useState<string | null>(null);
   const editors = useRef<Partial<Record<'a' | 'b', Editor>>>({});
 
   const restore = (html: string) => {
     (editors.current.a ?? editors.current.b)?.commands.setContent(html);
     setHistoryOpen(false);
+  };
+
+  const exportMarkdown = () => {
+    const ed = editors.current.a ?? editors.current.b;
+    if (ed) setExportMd(toMarkdown(ed.getJSON()));
   };
 
   const removeMark = (id: string) => {
@@ -102,6 +110,14 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={exportMarkdown}
+            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Download className="size-3.5" />
+            Exportar .md
+          </button>
           <button
             type="button"
             onClick={() => saveVersion(canonical, USERS.a)}
@@ -160,10 +176,12 @@ export default function App() {
       </div>
 
       <div className="relative flex min-h-0 flex-1">
+        {exportMd !== null && <ExportModal markdown={exportMd} onClose={() => setExportMd(null)} />}
         {historyOpen && (
           <HistoryPanel
             liveDoc={canonical}
             versions={versions}
+            currentText={(editors.current.a ?? editors.current.b)?.getText() ?? ''}
             onClose={() => setHistoryOpen(false)}
             onRestore={restore}
             renderPreview={(version, onEditorReady) => (
