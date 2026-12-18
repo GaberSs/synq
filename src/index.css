@@ -125,6 +125,18 @@ body {
   color: var(--muted-foreground);
 }
 
+/* ---- Comment highlights ---- */
+.comment-highlight {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.comment-highlight:hover {
+  background: color-mix(in srgb, var(--primary) 34%, transparent);
+}
+
 /* ---- Collaboration cursors ---- */
 .collaboration-cursor__caret {
   position: relative;

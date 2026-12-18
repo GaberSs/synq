@@ -23,6 +23,7 @@ Two independent clients edit the same rich-text document side by side: type in o
 - **Conflict-free real-time sync (CRDT)** — built on [Yjs](https://github.com/yjs/yjs). Concurrent edits from multiple clients merge deterministically, with no "last write wins" data loss.
 - **Live cursors & presence** — every client broadcasts its cursor, selection and identity through Yjs *awareness*; you see who is in the document and exactly where they are typing, with colored carets and name flags.
 - **Offline-first merge** — disconnect a client, keep editing on both sides, reconnect: queued updates flush and Yjs reconciles the two histories automatically. This is the hard problem collaborative editors exist to solve, shown in one click.
+- **Threaded comments on selections** — highlight any span and attach a comment; the anchor is a mark in the shared document, so the highlight, the thread, replies and resolving all sync across clients in real time and move with the text as it is edited.
 - **Rich text** — headings, bold/italic/strike, inline code, lists and blockquotes via [TipTap](https://tiptap.dev/) (ProseMirror), with undo/redo backed by the shared CRDT.
 
 ## How the demo works (and how it maps to production)
@@ -59,11 +60,15 @@ src/
     collab.ts        two Y.Docs + awareness, with a pluggable in-memory relay (the "backend")
     users.ts         collaborator identities (name + color)
   hooks/useTheme.ts  light/dark persistence
+    comments.ts      shared comment threads (Y.Array), synced with the doc
+  extensions/
+    comment.ts       ProseMirror mark that anchors a thread to a text span
   components/
     Editor.tsx       one collaborative TipTap pane bound to a client's doc + awareness
-    Toolbar.tsx      formatting controls
+    Toolbar.tsx      formatting controls + comment action
     PresenceBar.tsx  live avatars read from awareness state
-  App.tsx            two panes, connection toggle, theme toggle
+    CommentsPanel.tsx  threads, replies and resolve, synced across clients
+  App.tsx            two panes, comments rail, connection toggle, theme toggle
 ```
 
 ## License

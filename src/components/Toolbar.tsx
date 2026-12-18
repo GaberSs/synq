@@ -7,6 +7,7 @@ import {
   Italic,
   List,
   ListOrdered,
+  MessageSquarePlus,
   Quote,
   Redo2,
   Strikethrough,
@@ -16,6 +17,7 @@ import type { ComponentType } from 'react';
 
 interface ToolbarProps {
   editor: Editor | null;
+  onComment?: () => void;
 }
 
 interface Btn {
@@ -26,8 +28,10 @@ interface Btn {
   disabled?: () => boolean;
 }
 
-export function Toolbar({ editor }: ToolbarProps) {
+export function Toolbar({ editor, onComment }: ToolbarProps) {
   if (!editor) return <div className="h-11 shrink-0 border-b border-border" />;
+
+  const hasSelection = editor.state.selection.from !== editor.state.selection.to;
 
   const groups: Btn[][] = [
     [
@@ -79,6 +83,22 @@ export function Toolbar({ editor }: ToolbarProps) {
           })}
         </div>
       ))}
+      {onComment && (
+        <>
+          <span className="mx-1 h-5 w-px bg-border" />
+          <button
+            type="button"
+            title="Comentar seleção"
+            aria-label="Comentar seleção"
+            disabled={!hasSelection}
+            onClick={onComment}
+            className="flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground disabled:opacity-30"
+          >
+            <MessageSquarePlus className="size-4" />
+            Comentar
+          </button>
+        </>
+      )}
     </div>
   );
 }
